@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="flex flex-col xl:flex-row gap-6 h-[calc(100vh-8rem)]">
+    
+    <!-- LEFT: GUIDE (Scrollable) -->
+    <div class="flex-1 flex flex-col min-h-0 bg-[#0f172a] rounded-box border border-white/5 shadow-xl">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center bg-[#1e293b]/50 rounded-t-box">
+            <h2 class="font-bold flex items-center gap-2 text-white/90">
+                <span>📖</span> Adventure Guide
+            </h2>
+            <div class="flex gap-2">
+                 <a href="/versions/{{ version.id }}/export" class="btn btn-xs btn-outline btn-success gap-1 text-success hover:text-white">
+                    ⬇ Export ZIP
+                </a>
+            </div>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-8 bg-[#0f172a]">
+            <!-- Tailwind Typography (prose) handles the markdown styling automatically -->
+            <div id="guide-render" class="prose prose-invert max-w-none 
+                prose-headings:text-white prose-p:text-gray-300 prose-li:text-gray-300
+                prose-a:text-primary prose-strong:text-yellow-300
+                prose-li:marker:text-yellow-300">
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: TOOLS & DATA -->
+    <div class="w-full xl:w-96 flex flex-col gap-4">
+        
+        <!-- Revision Card -->
+        <div class="card bg-[#1e293b] border border-white/5 shadow-lg">
+            <div class="card-body p-4">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-primary mb-2">Dungeon Master Tools</h3>
+                <form action="/versions/{{ version.id }}/revise" method="post" class="flex flex-col gap-2">
+                    <input type="text" name="instruction" placeholder="Describe changes (e.g. 'More goblins')..." class="input input-sm input-bordered w-full bg-[#0f172a] border-white/10 text-white focus:input-primary placeholder:text-white/30" required />
+                    <button class="btn btn-sm btn-primary w-full shadow-lg shadow-primary/20 text-white">Iterate / Revise</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Data Tabs -->
+        <div role="tablist" class="tabs tabs-lifted tabs-lg">
+            
+            <!-- SCENES TAB -->
+            <input type="radio" name="my_tabs_2" role="tab" class="tab text-gray-400 text-sm checked:!bg-purple-600 checked:!text-white checked:!font-bold checked:!border-none rounded-t-lg" aria-label="Scenes" checked />
+            <div role="tabpanel" class="tab-content bg-[#1e293b] border-white/5 rounded-box p-4 h-[50vh] overflow-y-auto custom-scrollbar">
+                {% if data.scene_outline %}
+                    <ul class="steps steps-vertical w-full">
+                    {% for s in data.scene_outline %}
+                        <li class="step step-primary w-full text-left">
+                            <div class="w-full text-left ml-2 mb-4 p-4 bg-[#0f172a] rounded-lg border border-white/5">
+                                <div class="flex justify-between items-center mb-1">
+                                    <h4 class="font-bold text-white">{{ s.title }}</h4>
+                                    <span class="badge badge-sm badge-ghost text-gray-400">{{ s.expected_duration_minutes }}m</span>
+                                </div>
+                                <p class="text-xs text-gray-400 mb-3 italic">{{ s.goal }}</p>
+                                <div class="grid gap-2">
+                                    {% for tip in s.dm_tips %}
+                                        <div class="flex items-start gap-2 text-xs text-gray-300">
+                                            <span class="text-secondary mt-0.5">▪</span> {{ tip }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-center text-gray-500 p-4">No scenes data.</div>
+                {% endif %}
+            </div>
+
+            <!-- NPCS TAB -->
+            <input type="radio" name="my_tabs_2" role="tab" class="tab text-gray-400 text-sm checked:!bg-yellow-600 checked:!text-white checked:!font-bold checked:!border-none rounded-t-lg" aria-label="NPCs" />
+            <div role="tabpanel" class="tab-content bg-[#1e293b] border-white/5 rounded-box p-4 h-[50vh] overflow-y-auto custom-scrollbar">
+                <div class="grid gap-3">
+                {% if data.npcs %}
+                    {% for npc in data.npcs %}
+                    <div class="card bg-[#0f172a] border-l-4 border-warning px-4 py-3">
+                        <div class="flex justify-between items-baseline mb-1">
+                            <h4 class="font-bold text-warning">{{ npc.name }}</h4>
+                            <span class="text-xs text-gray-400">{{ npc.role }}</span>
+                        </div>
+                        <div class="mt-2 text-xs space-y-1">
+                            <p class="text-gray-300"><span class="text-gray-500 mr-1">Voice:</span> {{ npc.voice }}</p>
+                            <p class="text-gray-300"><span class="text-gray-500 mr-1">Secret:</span> {{ npc.secret }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-gray-500 p-4">No NPCs data.</div>
+                {% endif %}
+                </div>
+            </div>
+
+            <!-- COMBAT TAB -->
+            <input type="radio" name="my_tabs_2" role="tab" class="tab text-gray-400 text-sm checked:!bg-red-600 checked:!text-white checked:!font-bold checked:!border-none rounded-t-lg" aria-label="Combat" />
+            <div role="tabpanel" class="tab-content bg-[#1e293b] border-white/5 rounded-box p-4 h-[50vh] overflow-y-auto custom-scrollbar">
+                <div class="grid gap-3">
+                {% if data.encounters %}
+                    {% for enc in data.encounters %}
+                    <div class="card bg-error/5 border border-error/20 p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold text-error">{{ enc.name }}</h4>
+                            <span class="badge badge-error badge-outline badge-sm">{{ enc.difficulty }}</span>
+                        </div>
+                        <div class="divider my-1 bg-error/10 h-[1px]"></div>
+                        <p class="text-xs mt-2 text-gray-300">
+                            {{ enc.monsters_or_opponents|join(', ') }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                 {% else %}
+                    <div class="text-center text-gray-500 p-4">No combat encounters.</div>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const guideRaw = `{{ version.guide_md }}`;
+    if(guideRaw) {
+        document.getElementById('guide-render').innerHTML = marked.parse(guideRaw);
+    }
+</script>
+{% endblock %}

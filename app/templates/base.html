@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple_dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoreKeeper</title>
+    
+    <!-- Tailwind + DaisyUI -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    
+    <!-- Marked for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Tailwind Config for Custom Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            },
+            daisyui: {
+                themes: [
+                    {
+                        purple_dark: {
+                            "primary": "#8b5cf6",   /* Violet-500 */
+                            "secondary": "#db2777", /* Pink-600 */
+                            "accent": "#2dd4bf",    /* Teal-400 */
+                            "neutral": "#1e1b4b",   /* Indigo-950 */
+                            "base-100": "#020617",  /* Slate-950 (Deep Black/Blue) */
+                            "base-200": "#0f172a",  /* Slate-900 */
+                            "base-300": "#1e293b",  /* Slate-800 */
+                            "info": "#3abff8",
+                            "success": "#36d399",
+                            "warning": "#fbbd23",
+                            "error": "#f87272",
+                            
+                            "--rounded-box": "1rem", 
+                            "--rounded-btn": "0.5rem", 
+                        },
+                    },
+                ],
+            },
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Force deep purple gradient background on body */
+        body { 
+            /* Much darker, subtler gradient */
+            background: radial-gradient(circle at top right, #1e1b4b 0%, #020617 70%); 
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="bg-base-100 min-h-screen flex flex-col md:flex-row text-white">
+
+    <!-- Mobile Header -->
+    <div class="navbar bg-base-100 md:hidden border-b border-white/5">
+        <div class="flex-none">
+            <label for="my-drawer-2" class="btn btn-square btn-ghost drawer-button lg:hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-5 h-5 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </label>
+        </div>
+        <div class="flex-1">
+            <a class="btn btn-ghost text-xl text-primary font-bold">LoreKeeper</a>
+        </div>
+    </div>
+
+    <!-- Sidebar (Desktop: Static, Mobile: Drawer) -->
+    <div class="drawer md:drawer-open z-50">
+        <input id="my-drawer-2" type="checkbox" class="drawer-toggle" />
+        
+        <!-- Page Content: Increased Padding, No max-width constraint for full airy feel -->
+        <div class="drawer-content flex flex-col p-6 md:p-12 overflow-y-auto w-full">
+            {% block content %}{% endblock %}
+        </div> 
+        
+        <!-- Sidebar Content: Solid Background (base-100), No Border -->
+        <div class="drawer-side h-full">
+            <label for="my-drawer-2" aria-label="close sidebar" class="drawer-overlay"></label> 
+            <aside class="menu p-6 w-80 min-h-full bg-[#020617] text-base-content flex flex-col">
+                <!-- Branding -->
+                <div class="mb-8 px-2">
+                    <h1 class="text-3xl font-extrabold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                        LoreKeeper
+                    </h1>
+                    <p class="text-xs text-base-content/50 uppercase tracking-widest mt-1">AI Adventure Engine</p>
+                </div>
+
+                <!-- Navigation -->
+                <ul class="space-y-2">
+                    <li>
+                        <a href="/" class="group hover:bg-white/5 hover:text-white transition-all text-gray-400">
+                            <span class="text-xl group-hover:scale-110 transition-transform">🪐</span>
+                            <span class="font-semibold">Campaigns</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="group hover:bg-white/5 hover:text-white transition-all text-gray-400">
+                            <span class="text-xl group-hover:scale-110 transition-transform">📚</span>
+                            <span class="font-semibold">Lore Library</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="group hover:bg-white/5 hover:text-white transition-all text-gray-400">
+                            <span class="text-xl group-hover:scale-110 transition-transform">⚔️</span>
+                            <span class="font-semibold">Encounters</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Footer -->
+                <div class="mt-auto px-2">
+                    <div class="card bg-base-100 shadow-xl border border-base-content/5">
+                        <div class="card-body p-4">
+                            <h3 class="font-bold text-sm">System Status</h3>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="relative flex h-3 w-3">
+                                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                                  <span class="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
+                                </span>
+                                <span class="text-xs opacity-70">Agent Online</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-center text-xs opacity-30 mt-4">v0.2.0-beta</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

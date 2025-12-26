@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+
+<!-- Header -->
+<div class="flex justify-between items-end mb-12">
+    <div>
+        <div class="text-xs font-mono text-gray-400 mb-2 uppercase tracking-[0.2em]">Campaign Protocol</div>
+        <h1 class="text-6xl font-black text-white tracking-tighter">{{ campaign.name }}</h1>
+    </div>
+    
+    <button class="btn btn-primary rounded-full px-6 shadow-none text-white" onclick="document.getElementById('new_adv_modal').showModal()">
+        Generate Adventure
+    </button>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-12">
+    
+    <!-- LEFT: CANON / LORE -->
+    <div class="space-y-6">
+        <div class="flex items-center justify-between border-b border-white/5 pb-2">
+            <h2 class="text-sm font-bold uppercase tracking-widest text-gray-400">World Canon</h2>
+            <button class="btn btn-xs btn-ghost text-primary hover:text-white font-bold" onclick="toggleEditCanon()">Edit</button>
+        </div>
+
+        <div class="card bg-[#0f172a] h-[600px] flex flex-col rounded-2xl">
+            <!-- Display Mode -->
+            <div id="canon-display" class="card-body overflow-y-auto custom-scrollbar p-8">
+                {% if canon and canon.content_markdown %}
+                    <div id="canon-markdown" class="prose prose-invert prose-headings:text-white prose-p:text-gray-300 max-w-none prose-sm"></div>
+                {% else %}
+                    <div class="h-full flex flex-col items-center justify-center text-gray-500">
+                        <p class="font-mono text-sm">No data found within canon banks.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Edit Mode -->
+            <div id="canon-edit" class="hidden h-full flex flex-col">
+                <form action="/campaigns/{{ campaign.id }}/canon/update" method="post" class="h-full flex flex-col p-4 gap-2">
+                    <textarea name="content" class="textarea textarea-bordered w-full flex-1 font-mono text-sm bg-[#1e293b] text-gray-200 focus:outline-none border-white/5 placeholder:text-white/20" placeholder="# World History...">{{ canon.content_markdown if canon else "" }}</textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" class="btn btn-ghost btn-sm text-gray-400 hover:text-white" onclick="toggleEditCanon()">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm text-white">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: ADVENTURES -->
+    <div class="space-y-6">
+        <div class="border-b border-white/5 pb-2">
+            <h2 class="text-sm font-bold uppercase tracking-widest text-gray-400">Mission Log</h2>
+        </div>
+        
+        <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+            {% for req in requests|sort(attribute='created_at', reverse=True) %}
+            <div class="card bg-[#0f172a] hover:bg-[#1e293b] transition-colors rounded-xl border border-white/5">
+                <div class="card-body p-6">
+                    <div class="flex justify-between items-center mb-1">
+                        <h3 class="font-bold text-lg text-white">{{ req.tone_theme }}</h3>
+                        <span class="text-xs font-mono text-gray-500">{{ req.created_at.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                    
+                    <div class="flex gap-4 text-xs text-gray-400 mb-4 font-mono">
+                        <div>Lvl {{ req.party_level }}</div>
+                        <div>{{ req.style }}</div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        {% for v in req.versions|sort(attribute='version_number') %}
+                            <a href="/versions/{{ v.id }}" class="btn btn-xs btn-outline border-white/10 text-gray-400 hover:border-primary hover:text-white hover:bg-primary font-normal">
+                                v{{ v.version_number }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center p-12 opacity-40">
+                <p class="text-sm font-mono text-gray-400">No missions logged.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Generate Modal -->
+<dialog id="new_adv_modal" class="modal">
+  <div class="modal-box w-11/12 max-w-2xl bg-base-200 border border-base-content/10 shadow-2xl">
+    <h3 class="font-bold text-lg mb-4 text-primary">Generate New Adventure</h3>
+    <form action="/campaigns/{{ campaign.id }}/generate" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <div class="form-control">
+            <label class="label"><span class="label-text">Theme / Tone</span></label>
+            <input type="text" name="tone_theme" placeholder="e.g. Spooky Mystery" class="input input-bordered w-full" required />
+        </div>
+        
+        <div class="form-control">
+            <label class="label"><span class="label-text">Party Level</span></label>
+            <input type="number" name="party_level" value="1" class="input input-bordered w-full" required />
+        </div>
+
+        <div class="form-control">
+            <label class="label"><span class="label-text">Focus Style</span></label>
+            <select name="style" class="select select-bordered w-full">
+                <option value="Balanced">Balanced</option>
+                <option value="Combat Heavy">Combat Heavy</option>
+                <option value="Roleplay Heavy">Roleplay Heavy</option>
+                <option value="Puzzle Focused">Puzzle Focused</option>
+                <option value="Horror">Horror</option>
+            </select>
+        </div>
+
+        <div class="form-control">
+            <label class="label"><span class="label-text">Number of Players</span></label>
+            <input type="number" name="num_players" value="4" class="input input-bordered w-full" />
+        </div>
+
+        <div class="form-control md:col-span-2">
+            <label class="label"><span class="label-text">Additional Notes</span></label>
+            <textarea name="additional_notes" class="textarea textarea-bordered h-24" placeholder="Any specific requirements..."></textarea>
+        </div>
+
+        <div class="modal-action md:col-span-2">
+            <form method="dialog">
+                <button class="btn btn-ghost">Cancel</button>
+            </form>
+            <button class="btn btn-primary w-32">Generate</button>
+        </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const canonRaw = `{{ canon.content_markdown if canon else "" }}`;
+    if(canonRaw) {
+        document.getElementById('canon-markdown').innerHTML = marked.parse(canonRaw);
+    }
+
+    function toggleEditCanon() {
+        const display = document.getElementById('canon-display');
+        const edit = document.getElementById('canon-edit');
+        if (display.classList.contains('hidden')) {
+            display.classList.remove('hidden');
+            edit.classList.add('hidden');
+        } else {
+            display.classList.add('hidden');
+            edit.classList.remove('hidden');
+        }
+    }
+</script>
+{% endblock %}

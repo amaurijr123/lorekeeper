@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/campaigns/{{ campaign_id }}">Campaign</a></li>
+    <li class="breadcrumb-item active">New Adventure</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4>🔮 Conjure New Adventure</h4>
+            </div>
+            <div class="card-body">
+                <form action="/campaigns/{{ campaign_id }}/adventures/create" method="post">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tone / Theme</label>
+                            <input type="text" name="tone" class="form-control" placeholder="e.g. Dark Horror, High Fantasy" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Party Level</label>
+                            <input type="number" name="level" class="form-control" value="1" min="1" max="20" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Style</label>
+                            <select name="style" class="form-select">
+                                <option value="Dungeon Crawl">Dungeon Crawl</option>
+                                <option value="Investigation">Investigation</option>
+                                <option value="Social Intrigue">Social Intrigue</option>
+                                <option value="Wilderness Survival">Wilderness Survival</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                         <label class="form-label">Additional Notes / Constraints</label>
+                         <textarea name="notes" class="form-control" rows="3" placeholder="Any specific villains, avoiding spiders, etc."></textarea>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>Note:</strong> Generation may take up to 30-60 seconds depending on the model.
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Generate Adventure</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

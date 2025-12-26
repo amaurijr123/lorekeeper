@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero min-h-[40vh] bg-transparent rounded-box relative overflow-hidden mb-8">
+    <div class="hero-content text-center relative z-10">
+      <div class="max-w-md">
+        <h1 class="text-6xl font-black mb-6 text-white tracking-tighter">LoreKeeper</h1>
+        <p class="mb-8 text-xl opacity-60 font-light">The AI engine for your next great adventure.</p>
+        <label for="new_campaign_modal" class="btn btn-primary btn-lg shadow-2xl shadow-primary/30 text-white border-none rounded-full px-8">Create New World</label>
+      </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Campaign List -->
+    <div class="lg:col-span-3">
+        <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-white/50 uppercase tracking-widest text-sm">
+            Current Worlds
+        </h2>
+        
+        {% if campaigns %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for c in campaigns %}
+            <a href="/campaigns/{{ c.id }}" class="card bg-[#0f172a] hover:bg-[#1e293b] transition-colors duration-200 group">
+                <div class="card-body p-8">
+                    <div class="flex justify-between items-start">
+                        <h2 class="card-title text-2xl font-bold text-white group-hover:text-primary transition-colors">{{ c.name }}</h2>
+                        <div class="badge badge-outline border-white/10 text-white/50">{{ c.system }}</div>
+                    </div>
+                    <p class="text-sm opacity-60">Last played: Just now</p> 
+                    <div class="card-actions justify-end mt-4">
+                        <span class="text-xs uppercase tracking-widest opacity-50 font-bold group-hover:text-primary">Enter World →</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-info shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div>
+              <h3 class="font-bold">No campaigns yet!</h3>
+              <div class="text-xs">Create your first world above to begin your journey.</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal for New Campaign -->
+<input type="checkbox" id="new_campaign_modal" class="modal-toggle" />
+<div class="modal" role="dialog">
+  <div class="modal-box bg-[#1e293b] border border-white/5 shadow-2xl">
+    <h3 class="font-bold text-2xl mb-4 text-white">Forge a New World</h3>
+    <form action="/campaigns/new" method="post" class="flex flex-col gap-4">
+        <div>
+            <label class="label">
+                <span class="label-text text-gray-300">World Name</span>
+            </label>
+            <input type="text" name="name" placeholder="e.g. Realm of Shadows" class="input input-bordered w-full bg-[#0f172a] border-white/10 text-white placeholder:text-white/30 focus:input-primary focus:border-primary" required />
+        </div>
+        
+        <div class="modal-action">
+            <label for="new_campaign_modal" class="btn btn-ghost text-gray-400 hover:text-white">Cancel</label>
+            <button type="submit" class="btn btn-primary text-white">Create</button>
+        </div>
+    </form>
+  </div>
+  <label class="modal-backdrop" for="new_campaign_modal">Close</label>
+</div>
+{% endblock %}
